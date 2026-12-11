@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>pAImon · Conversa i aprèn</title>
+  <link rel="stylesheet" href="/demo/assets/style.css">
+  <script src="/demo/assets/app.js" defer></script>
+</head>
+<body>
+<main>
+  <section id="login-panel" class="auth-layout" aria-labelledby="login-title">
+    <div class="auth-identity"><span class="wordmark">p<span>AI</span>mon</span><p>Espai d'aprenentatge · Accés privat</p></div>
+      <form id="login-form" class="auth-form" method="post" action="/demo/login">
+        <span class="card-label">ACCÉS PRIVAT</span>
+        <h2 id="login-title">Inicia sessió</h2>
+        <p>Introdueix la contrasenya temporal que t'ha facilitat l'operador.</p>
+        <label for="password">Contrasenya de demostració</label>
+        <input id="password" name="password" type="password" autocomplete="off" minlength="16" maxlength="256" required placeholder="La teva clau d'accés">
+        <button id="login-button" class="button primary" type="submit" disabled>Entrar a pAImon <span aria-hidden="true">→</span></button>
+        <p id="login-error" class="error" role="alert" hidden></p>
+        <noscript><p class="error">Activa JavaScript per utilitzar aquesta demostració.</p></noscript>
+        <p class="small muted">Accés privat · Sessió temporal · Sense historial desat</p>
+      </form>
+      <div id="account-access" class="auth-form">
+        <span class="card-label">COMPTE PERSONAL</span>
+        <h2>Compte d'alumne</h2>
+        <p id="registration-status" role="status">Comprovant la disponibilitat del registre…</p>
+        <form id="account-login-form" method="post" action="/demo/account/login" hidden>
+          <label for="account-name">Nom d'usuari</label>
+          <input id="account-name" autocomplete="username" minlength="3" maxlength="32" required>
+          <label for="account-password">Contrasenya</label>
+          <input id="account-password" type="password" autocomplete="current-password" minlength="16" maxlength="256" required>
+          <button id="account-login-button" class="button primary" type="submit">Iniciar sessió</button>
+        </form>
+        <button id="show-registration" class="button ghost" type="button" hidden>Crear un compte</button>
+        <form id="registration-form" method="post" action="/demo/register" hidden>
+          <label for="register-name">Nom d'usuari</label>
+          <input id="register-name" autocomplete="username" minlength="3" maxlength="32" required pattern="[A-Za-z0-9_][A-Za-z0-9_-]{2,31}">
+          <p class="small muted">3–32 lletres, números, guions o guions baixos. Sense distinció de majúscules.</p>
+          <label for="register-password">Contrasenya (16–256 caràcters)</label>
+          <input id="register-password" type="password" autocomplete="new-password" minlength="16" maxlength="256" required>
+          <label for="register-confirmation">Confirma la contrasenya</label>
+          <input id="register-confirmation" type="password" autocomplete="new-password" minlength="16" maxlength="256" required>
+          <button id="register-button" class="button primary" type="submit">Registrar-me</button>
+          <p class="small muted">Només es desa el nom i un hash de contrasenya. Sense correu ni historial de xat. No utilitzis dades personals al nom.</p>
+        </form>
+        <p id="account-error" class="error" role="alert" hidden></p>
+        <p id="account-notice" role="status" hidden></p>
+      </div>
+
+  </section>
+  <section id="workspace" class="workspace" hidden aria-label="Tutor educatiu">
+    <button id="sidebar-backdrop" class="sidebar-backdrop" type="button" aria-label="Tancar navegació" hidden></button>
+    <aside id="sidebar" class="sidebar" aria-label="Navegació principal">
+      <div class="sidebar-heading"><a href="/demo" class="wordmark" aria-label="pAImon inici">p<span>AI</span>mon</a><button id="sidebar-close" class="icon-button" type="button" aria-label="Plegar navegació">‹</button></div>
+      <button id="new-chat" class="nav-action" type="button"><span aria-hidden="true">＋</span> Nuevo chat</button>
+      <div class="nav-section"><h2>Professors</h2><nav id="teachers" aria-label="Professors disponibles"></nav></div>
+      <details class="recent-list"><summary>Recientes</summary><p>El historial de conversaciones estará disponible próximamente.</p></details>
+      <div class="sidebar-bottom">
+        <div id="profile-menu" class="profile-menu" role="menu" aria-label="Opcions del compte" hidden>
+          <button id="profile-open" type="button" role="menuitem">Informació de la sessió</button>
+          <button id="settings-open" type="button" role="menuitem">Ajustes</button>
+          <button id="logout" type="button" role="menuitem" hidden>Tancar sessió</button>
+        </div>
+        <button id="profile-toggle" class="profile-toggle" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="profile-menu"><span class="profile-symbol" aria-hidden="true">◉</span><span id="user-name">Usuari</span><span aria-hidden="true">⌃</span></button>
+      </div>
+    </aside>
+    <section id="main-panel" class="chat-panel" aria-labelledby="chat-title">
+      <header class="chat-heading">
+        <button id="sidebar-toggle" class="icon-button" type="button" aria-controls="sidebar" aria-expanded="true" aria-label="Obrir o tancar navegació">☰</button>
+        <h1 id="chat-title" tabindex="-1">Seguretat Informàtica</h1>
+        <label id="scope-control" class="scope-control" for="ra"><span class="sr-only">Resultat d'aprenentatge</span><select id="ra"><option value="RA1">RA1</option><option value="RA2">RA2</option><option value="RA3">RA3</option><option value="RA4" selected>RA4</option></select></label>
+        <div id="model-control" class="model-control">
+          <button id="model-toggle" class="model-toggle" type="button" aria-haspopup="menu" aria-controls="model-menu" aria-expanded="false">Auto ▾</button>
+          <div id="model-menu" class="model-menu" role="menu" aria-label="Model d'inferència" hidden>
+            <div id="model-options"></div><p id="model-status" role="status"></p>
+          </div>
+        </div>
+      </header>
+      <div id="chat-content" class="chat-content">
+      <section id="details-panel" class="details-panel" aria-labelledby="details-title" hidden>
+        <h2 id="details-title"></h2><div id="details-content"></div>
+        <button id="details-close" class="text-button" type="button">Tancar</button>
+      </section>
+      <div id="messages" class="messages" role="log" aria-live="polite" aria-relevant="additions">
+        <article class="message tutor welcome"><div class="bubble"><span class="message-label">pAImon</span><h2>Què vols entendre avui?</h2><p>Tria un RA i pregunta. Treballarem amb els apunts de Seguretat Informàtica.</p></div></article>
+      </div>
+      <div class="composer-area">
+        <div id="busy" class="busy" role="status" hidden>Consultant els apunts i preparant la resposta…</div>
+        <p id="chat-error" class="error" role="alert" hidden></p>
+        <form id="question-form" class="composer" method="post" action="/demo/ask">
+          <label class="sr-only" for="question">La teva pregunta</label>
+          <textarea id="question" maxlength="2000" rows="1" placeholder="Escriu una pregunta…" required></textarea>
+          <div class="composer-bottom"><span id="counter">0 / 2000</span><button id="send" class="send-button" type="submit" aria-label="Enviar pregunta">↑</button></div>
+        </form>
+        <p class="chat-footnote">Preguntes independents, sense historial desat. Contrasta les respostes i les fonts.</p>
+      </div>
+      </div>
+      <section id="settings-view" class="settings-view" aria-label="Ajustes" hidden>
+        <button id="settings-back" class="text-button" type="button">← Tornar al xat</button>
+        <section><h2>General</h2><p>Seguretat Informàtica · IC10 / 0226</p><p>El RA de la capçalera s'aplica a la següent pregunta. L'idioma segueix la pregunta (català o castellà).</p><p>Les preguntes són independents. El xat només es conserva en aquesta pàgina.</p></section>
+        <section><h2>Aparença</h2><p>Tema clar. Altres temes encara no disponibles.</p></section>
+        <section><h2>Models</h2><p id="settings-models">Consultant la configuració…</p><p>Auto utilitza el model predeterminat del servidor. El selector mostra només models disponibles i autoritzats. La selecció s'aplica a cada pregunta.</p></section>
+        <section><h2>Compte</h2><p id="settings-account"></p><p>L'edició de compte encara no està disponible.</p></section>
+        <section><h2>Acerca de pAImon</h2><p>Tutor educatiu amb apunts i referències. Les respostes poden contenir errors.</p><p id="settings-version"></p></section>
+      </section>
+    </section>
+  </section>
+</main>
+</body>
+</html>

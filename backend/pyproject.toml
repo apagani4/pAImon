@@ -1,0 +1,23 @@
+[project]
+name = "paimon-backend"
+version = "0.1.0"
+description = "Backend inicial de pAImon"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "fastapi==0.123.10",
+    "uvicorn==0.38.0",
+    "SQLAlchemy==2.1.8",
+    "psycopg[binary]==3.3.9",
+    "alembic==1.20.1",
+    "httpx==0.28.1",
+    "argon2-cffi==25.1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.0.2",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

@@ -1,0 +1,29 @@
+# Dependencias de ejecución resueltas para Python 3.14.
+annotated-doc==0.0.5
+annotated-types==0.8.0
+anyio==4.16.0
+click==8.5.1
+fastapi==0.123.10
+h11==0.16.0
+idna==3.20
+pydantic==2.14.3
+pydantic-core==2.50.4
+starlette==0.50.0
+typing-extensions==4.16.0
+typing-inspection==0.4.5
+uvicorn==0.38.0
+SQLAlchemy==2.1.8
+psycopg[binary]==3.3.9
+psycopg-binary==3.3.9
+alembic==1.20.1
+Mako==1.4.3
+MarkupSafe==3.0.4
+
+# Web privada: puente ASGI existente y hashes Argon2id.
+certifi==2026.10.23
+httpcore==1.0.9
+httpx==0.28.1
+argon2-cffi==25.1.0
+argon2-cffi-bindings==26.2.0
+cffi==2.1.1
+pycparser==3.12

@@ -1,0 +1,1 @@
+"""Interfaz HTTP del backend."""

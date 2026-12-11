@@ -1,0 +1,9 @@
+flowchart LR
+    browser["Navegador"] --> react["frontend/<br/>React + TypeScript + Vite<br/>Página inicial y /health"]
+    browser --> demo["backend/app/web<br/>/demo privado<br/>Desactivado por defecto"]
+    demo --> api["FastAPI<br/>API de tutor"]
+    api --> ingest["Importador Markdown<br/>fragmentación"]
+    ingest --> bm25["BM25 efímero<br/>en memoria"]
+    bm25 --> context["Construcción de contexto<br/>y validación de citas"]
+    context --> ollama["Adaptador Ollama<br/>configuración del operador"]
+    api --> db["SQLAlchemy + Alembic<br/>PostgreSQL opcional"]
