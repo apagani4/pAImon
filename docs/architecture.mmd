@@ -1,9 +1,18 @@
 flowchart LR
-    browser["Navegador"] --> react["frontend/<br/>React + TypeScript + Vite<br/>Página inicial y /health"]
-    browser --> demo["backend/app/web<br/>/demo privado<br/>Desactivado por defecto"]
-    demo --> api["FastAPI<br/>API de tutor"]
-    api --> ingest["Importador Markdown<br/>fragmentación"]
-    ingest --> bm25["BM25 efímero<br/>en memoria"]
-    bm25 --> context["Construcción de contexto<br/>y validación de citas"]
-    context --> ollama["Adaptador Ollama<br/>configuración del operador"]
-    api --> db["SQLAlchemy + Alembic<br/>PostgreSQL opcional"]
+    docs["Markdown local autorizado o sintético"] --> importer["Importador"]
+    importer --> chunks["Fragmentación determinista"]
+    query["Consulta del usuario"] --> bm25
+    chunks --> bm25["BM25 léxico en memoria"]
+    bm25 --> context["Contexto y referencias"]
+    context --> tutor["Servicio de tutor FastAPI"]
+    tutor -. "opcional" .-> ollama["Adaptador Ollama"]
+
+    browser["Navegador"] --> react["React / Vite<br/>Página inicial"]
+    react -->|"GET /health"| api["FastAPI"]
+    browser -. "demo separada; desactivada por defecto" .-> demo["Interfaz /demo"]
+    demo --> tutor
+
+    api --> catalog["Catálogo opcional"]
+    api --> tutor
+    catalog -. "SQLAlchemy / Alembic" .-> db["PostgreSQL opcional"]
+    cli["Herramientas locales"] --> importer

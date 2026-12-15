@@ -1,178 +1,152 @@
 # pAImon 2.0
 
-pAImon es un prototipo educativo para apoyar el estudio de **IC10 — Seguretat
-Informàtica**. La base técnica combina un backend FastAPI, una interfaz React
-inicial y una demo web privada de tutoría. El objetivo del proyecto es explorar
-explicaciones contextualizadas y referencias al material autorizado; no es un
-producto terminado ni una herramienta de evaluación automática.
+pAImon 2.0 es un prototipo académico que desarrollé durante mi formación en
+SMX para explorar cómo consultar material educativo y conservar referencias a
+los documentos recuperados. El trabajo se centra en IC10 — *Seguretat
+Informàtica*, con un alcance inicial en RA1.
 
-## Qué es y qué permite hoy
+Más información en la [ficha de pAImon 2.0 en apagani.dev](https://apagani.dev/projects/paimon/).
 
-pAImon prepara contenido Markdown autorizado, lo divide en fragmentos y permite
-recuperarlo con BM25 en memoria. El backend también puede construir contexto con
-referencias y, cuando el operador lo habilita, enviar ese contexto a Ollama para
-generar una respuesta del tutor.
+La recuperación de documentos y la generación de respuestas son etapas
+separadas. La demostración local de este repositorio recorre la primera con
+Markdown sintético.
 
-El proyecto está centrado en **IC10 — Seguretat Informàtica**, con foco inicial
-en RA1. Incluye integración SQLAlchemy/Alembic y una demo FastAPI con sesiones
-efímeras, pero el tutor y la demo están desactivados por defecto.
+![Página inicial de pAImon con la comprobación de salud del backend disponible](docs/paimon-frontend-health.png)
 
-La portada React y la demo de tutoría son dos entradas distintas:
+*La captura muestra la página inicial React y la respuesta correcta de `/health`; no representa una consulta ni una inferencia.*
 
-| Entrada | Código | Qué hace |
-| --- | --- | --- |
-| Portada | `frontend/src/` | Presenta el proyecto y consulta `/health` mediante el backend |
-| Tutoría | `backend/app/` | Sirve la API FastAPI y `/demo` cuando se habilita |
+## Qué incluye
 
-No se incluyen corpus educativos, datos de alumnos, conversaciones, modelos,
-credenciales ni configuración de despliegue. La recuperación no usa pgvector ni
-PostgreSQL Full Text Search; tampoco hay historial conversacional persistente,
-memoria del alumno, actividades evaluables, gestión editorial completa ni
-validación pedagógica del MVP.
+- Un importador local de documentos Markdown y un fragmentador determinista.
+- Recuperación léxica BM25 en memoria, sin embeddings ni base de datos.
+- Preparación de contexto con referencias identificables a los fragmentos.
+- Backend FastAPI con comprobación de salud, catálogo opcional y rutas de tutor.
+- Una página inicial React que consulta `/health`. No es una interfaz de
+  consulta al tutor.
+- Una demo web separada, servida por FastAPI y desactivada por defecto.
+- Un adaptador opcional para Ollama.
+- Modelos SQLAlchemy y migraciones Alembic para catálogo y cuentas opcionales.
+  La recuperación BM25 y las conversaciones de la demo no se guardan en esa
+  base de datos.
 
-## Arquitectura
-
-El diagrama fuente está en [`docs/architecture.mmd`](docs/architecture.mmd) y
-la explicación técnica en [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+## Cómo está organizado
 
 ```mermaid
 flowchart LR
-    browser["Navegador"] --> react["React + Vite<br/>Página inicial"]
-    browser --> demo["Demo FastAPI<br/>Desactivada por defecto"]
-    demo --> api["API FastAPI"]
-    react -->|GET /health| api
-    api --> search["Markdown + fragmentación<br/>BM25 en memoria"]
-    search --> context["Contexto + citas"]
-    context --> ollama["Adaptador Ollama"]
-    api --> db["SQLAlchemy/Alembic<br/>PostgreSQL opcional"]
+    docs["Markdown local autorizado o sintético"] --> importer["Importador"]
+    importer --> chunks["Fragmentación determinista"]
+    query["Consulta del usuario"] --> bm25
+    chunks --> bm25["BM25 léxico en memoria"]
+    bm25 --> context["Contexto y referencias"]
+    context --> tutor["Servicio de tutor FastAPI"]
+    tutor -. "opcional" .-> ollama["Adaptador Ollama"]
+
+    browser["Navegador"] --> react["React / Vite\nPágina inicial"]
+    react -->|"GET /health"| api["FastAPI"]
+    browser -. "demo separada; desactivada por defecto" .-> demo["Interfaz /demo"]
+    demo --> tutor
+
+    api --> catalog["Catálogo opcional"]
+    api --> tutor
+    catalog -. "SQLAlchemy / Alembic" .-> db["PostgreSQL opcional"]
+
+    cli["Herramientas locales"] --> importer
 ```
 
-El navegador no contacta directamente con Ollama ni con PostgreSQL. La
-configuración de la inferencia y del corpus pertenece al proceso backend. La
-topología privada de una instalación concreta no forma parte de este checkout.
+El navegador no se conecta directamente con Ollama ni con PostgreSQL. La página
+React incluida solo comprueba `/health`; la demo de tutoría es otra interfaz y
+requiere activación explícita. El diagrama fuente está en
+[`docs/architecture.mmd`](docs/architecture.mmd) y la explicación detallada en
+[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
-## Requisitos
+## Tecnologías
+
+Python y FastAPI para el backend; React, TypeScript y Vite para la página
+inicial; SQLAlchemy y Alembic para los componentes opcionales de persistencia.
+La recuperación y la preparación del contexto se ejecutan en Python y en
+memoria.
+
+## Estructura
+
+```text
+backend/app/content/   Importación, fragmentación, BM25 y contexto
+backend/app/api/       API FastAPI
+backend/app/web/       Demo opcional y recursos estáticos
+backend/app/db/        Modelos y sesiones opcionales
+backend/tests/         Pruebas sintéticas y dobles
+frontend/src/          Página inicial React
+docs/                  Arquitectura, estado, desarrollo y demostración
+```
+
+## Requisitos e instalación
 
 - Python `>=3.14,<3.15` para el backend.
-- Node.js `^20.19.0` o `>=22.12.0` para Vite 8, y npm compatible.
-- PostgreSQL y Ollama solo para activar el catálogo o el tutor; no son
-  necesarios para comprobar `/health` ni para ejecutar las pruebas sintéticas
-  del backend.
+- Node.js `^20.19.0` o `>=22.12.0` y npm para el frontend.
+- Ollama y PostgreSQL solo si se va a probar la integración opcional que los
+  necesita. No hacen falta para la búsqueda BM25 ni para la demo sintética.
 
-Las versiones y dependencias fijadas están en
-[`backend/pyproject.toml`](backend/pyproject.toml),
-[`backend/requirements-dev.txt`](backend/requirements-dev.txt) y
-[`frontend/package-lock.json`](frontend/package-lock.json).
-
-## Instalación local
-
-Desde la raíz del checkout:
+Desde la raíz del repositorio:
 
 ```bash
 python3.14 -m venv backend/.venv
 backend/.venv/bin/python -m pip install -r backend/requirements-dev.txt
+cd frontend && npm ci
 ```
 
-Para preparar el frontend:
+Estas instrucciones preparan dependencias; no descargan corpus educativos ni
+modelos.
 
-```bash
-cd frontend
-npm ci
-```
+## Ejecución local
 
-Estos comandos instalan únicamente las dependencias declaradas por el proyecto.
-No descargan material educativo ni modelos.
-
-## Ejecución de desarrollo
-
-Backend mínimo, sin activar tutor, demo ni base de datos:
+En una terminal, inicia el backend mínimo en loopback:
 
 ```bash
 cd backend
 .venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8765
 ```
 
-En otra terminal:
-
-```bash
-curl --fail --silent --show-error --include http://127.0.0.1:8765/health
-```
-
-La respuesta esperada es HTTP 200 con `{"status":"ok"}`. Este endpoint solo
-indica que la aplicación responde; no comprueba PostgreSQL, el corpus ni
-Ollama.
-
-Frontend de desarrollo:
+En otra terminal, inicia la página React:
 
 ```bash
 cd frontend
 npm run dev
 ```
 
-La página se sirve en el puerto que indique Vite y usa el proxy local definido
-en `frontend/vite.config.ts` para `/health`. `npm run build` ejecuta la
-comprobación de tipos y genera `frontend/dist/`.
+Vite muestra la dirección local en la consola y envía `/health` al backend por
+el proxy de desarrollo. Si FastAPI no está iniciado, la página puede seguir
+cargándose, pero indicará que el backend no responde. La ruta de salud solo
+comprueba que la aplicación responde; no valida el catálogo, el corpus ni
+Ollama.
 
-## Tutor y demo privada
-
-La configuración de ejemplo está en [`backend/.env.example`](backend/.env.example),
-pero pAImon no carga archivos `.env` automáticamente. El operador debe exportar
-las variables desde el entorno del proceso. Para activar el tutor debe establecer
-`PAIMON_TUTOR_ENABLED=true`, generar un token local y usar la fuente autorizada
-en `/var/lib/paimon/content/IC10/0226`; la configuración solo acepta un endpoint
-Ollama HTTP de loopback con puerto explícito. La demo requiere además
-`PAIMON_DEMO_ENABLED=true`, el tutor activado y un hash Argon2id independiente.
-El origen de la demo debe ser `http://localhost:<puerto>`.
-
-No se deben habilitar estas opciones con datos personales ni publicar hashes,
-tokens o capturas de conversaciones. La configuración de ejemplo documenta los
-valores permitidos sin contener secretos.
-
-La demo no es una instancia pública lista para usar. Las sesiones viven en RAM,
-las cookies se protegen desde el servidor y la conversación se pierde al cerrar
-o recargar la página. Las cuentas mínimas y las migraciones requieren una
-revisión operativa independiente.
-
-## Material Markdown autorizado
-
-El checkout no incluye un corpus. Para probar el importador o la recuperación,
-prepara fuera del repositorio un directorio con Markdown original o sintético
-que tengas permiso para usar. El importador recorre subdirectorios, reconoce un
-resultado de aprendizaje cuando el nombre de la carpeta es `RA1`, `RA2`, `RA3`
-o `RA4`, y no sigue enlaces simbólicos. No descarga ni abre imágenes o
-adjuntos. No copies apuntes privados, datos de alumnos ni material de terceros
-al checkout.
-
-Ejemplo seguro con un documento sintético:
+Para comprobar la compilación del frontend:
 
 ```bash
-mkdir -p /tmp/paimon-synthetic-content/RA1
-cat > /tmp/paimon-synthetic-content/RA1/example.md <<'EOF'
-# Control de acceso
-
-Un control de acceso limita qué acciones puede realizar una identidad.
-EOF
-
-cd backend
-.venv/bin/python -m app.content.check_import \
-  --source-root /tmp/paimon-synthetic-content
-.venv/bin/python -m app.content.search \
-  --source-root /tmp/paimon-synthetic-content \
-  --query "control de acceso" --ra RA1 --preview-chars 240
+cd frontend
+npm run typecheck
+npm run build
 ```
 
-Estos comandos preparan y recuperan fragmentos con BM25 en memoria; no llaman
-a Ollama ni representan una respuesta generada. Las pruebas del repositorio
-usan dobles sintéticos para contratos de generación. La inferencia real solo
-se produce si el operador habilita el tutor, proporciona una fuente autorizada
-y conecta el backend con una instancia Ollama permitida; esa configuración está
-desactivada y no se valida en estas instrucciones.
+## Recuperación documental reproducible
 
-La validación de citas comprueba que los identificadores emitidos coincidan con
-referencias disponibles en el contexto. No demuestra por sí sola que el texto de
-la respuesta esté semánticamente respaldado por esas referencias.
+El repositorio no incluye el corpus usado en la demostración de apagani.dev.
+Incluye un corpus **sintético distinto** y un ejecutor que llama al importador,
+fragmentador, búsqueda BM25 y preparación de contexto existentes. No inicia
+FastAPI, Ollama, PostgreSQL ni modelos.
 
-## Pruebas y validación
+Con Python 3.14, desde la raíz:
+
+```bash
+python3.14 docs/run_demo.py
+```
+
+La consulta recupera fragmentos relacionados con copias de seguridad y prepara
+un contexto con referencias. Las puntuaciones dependen de este corpus concreto;
+no son porcentajes de confianza ni una evaluación de calidad de recuperación.
+Los documentos y el resultado esperado se describen en
+[`docs/DEMO.md`](docs/DEMO.md). La demostración web de apagani.dev corresponde a
+otra ejecución registrada y no debe confundirse con estos resultados.
+
+## Pruebas
 
 Desde `backend/`:
 
@@ -181,34 +155,25 @@ Desde `backend/`:
 .venv/bin/python -m pytest -q
 ```
 
-Las pruebas usan fixtures sintéticas y dobles para inferencia o HTTP cuando así
-se indica. Consulta [`docs/VALIDATION.md`](docs/VALIDATION.md) y
-[`docs/STATUS.md`](docs/STATUS.md) para separar código presente, checks
-ejecutados y verificaciones operativas pendientes.
+Las pruebas usan fixtures sintéticas y dobles para algunas interfaces externas.
+Su resultado no valida una instancia real de PostgreSQL, una inferencia de
+Ollama, la seguridad de producción ni la utilidad educativa. Consulta
+[`docs/VALIDATION.md`](docs/VALIDATION.md) y
+[`docs/STATUS.md`](docs/STATUS.md) para el alcance y las últimas comprobaciones
+registradas.
 
-## Datos, derechos y licencia
+## Alcance y límites
 
-El repositorio no redistribuye los apuntes educativos usados en las pruebas
-privadas ni imágenes o adjuntos de esos materiales. El importador lee una fuente
-local autorizada en modo de solo lectura y no descarga contenido por sí mismo.
+El tutor y la demo web están desactivados por defecto. La generación con un
+modelo real, la persistencia PostgreSQL y la utilidad pedagógica con alumnos no
+se han validado. La comprobación de referencias no determina si una respuesta
+está respaldada semánticamente por los pasajes citados. El prototipo no incluye
+historial conversacional persistente, memoria del alumno ni resultados
+educativos medidos. pAImon 3 corresponde a desarrollos posteriores y no forma
+parte de este repositorio.
 
-El código de pAImon se distribuye bajo [Apache License 2.0](LICENSE). Las
-dependencias conservan sus propias licencias y no se incluyen como código
-vendorizado. Una URL de procedencia en el código no concede permiso para
-redistribuir su contenido.
+## Autoría y licencia
 
-## Uso de herramientas de IA
-
-Se han utilizado herramientas de IA como apoyo para programar y redactar parte
-de la documentación. El código, los derechos y las decisiones de publicación
-requieren revisión humana.
-
-## Documentación
-
-- [Arquitectura](docs/ARCHITECTURE.md)
-- [Desarrollo](docs/DEVELOPMENT.md)
-- [Producto y límites](docs/PRODUCT.md)
-- [Estado](docs/STATUS.md)
-- [Validación](docs/VALIDATION.md)
-- [Contrato de persistencia](backend/DATABASE.md)
-- [Licencia](LICENSE)
+Proyecto de Andrés Pagani. El código de este repositorio se distribuye bajo
+[Apache License 2.0](LICENSE). Las dependencias mantienen sus propias
+licencias. El repositorio no incluye apuntes educativos ni datos de alumnos.

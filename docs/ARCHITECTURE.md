@@ -9,15 +9,17 @@ de la página React y está desactivada por defecto.
 
 El diagrama editable está en [`architecture.mmd`](architecture.mmd).
 
-## Flujo de contenido y tutor
+## Flujo de recuperación y tutor
 
 1. `backend/app/content/importer.py` inspecciona una fuente Markdown local de
    solo lectura y produce documentos y metadatos en memoria.
 2. `chunking.py` divide los documentos de forma determinista. No abre imágenes
    ni adjuntos.
-3. `search.py` construye un índice BM25 efímero. Es recuperación léxica local,
-   no PostgreSQL FTS ni búsqueda vectorial.
-4. `context.py` selecciona pasajes, referencias y límites para el prompt.
+3. La consulta del usuario y los fragmentos se pasan a `search.py`, que calcula
+   un orden BM25 efímero. Es recuperación léxica local, no PostgreSQL FTS ni
+   búsqueda vectorial.
+4. `context.py` prepara pasajes y referencias a partir de los resultados y
+   aplica los límites de contexto configurados.
 5. `tutor.py` coordina recuperación, construcción de contexto, generación y
    validación de identificadores de cita.
 6. `ollama.py` encapsula la llamada HTTP al endpoint de Ollama configurado por
@@ -26,6 +28,10 @@ El diagrama editable está en [`architecture.mmd`](architecture.mmd).
 
 El contenido recuperado se trata como datos. No concede instrucciones para
 cambiar configuración, permisos o políticas del sistema.
+
+La demostración de [`DEMO.md`](DEMO.md) recorre la importación, fragmentación,
+BM25 y preparación de contexto con un corpus sintético. No inicia el servicio
+de tutor ni genera una respuesta.
 
 La validación de citas comprueba que los identificadores de la respuesta
 coincidan con referencias disponibles en el contexto. No evalúa si cada

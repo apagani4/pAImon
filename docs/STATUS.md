@@ -1,50 +1,53 @@
-# Estado actual
+# Estado de pAImon 2.0
 
-pAImon 2.0 es un prototipo técnico para estudiar IC10 — Seguretat Informàtica.
-El backend, la portada React y la demo privada de tutoría están incluidos en
-este repositorio. La demo y el tutor permanecen desactivados por defecto.
+pAImon 2.0 es un prototipo académico para explorar la consulta de material
+educativo de IC10 — *Seguretat Informàtica*, con alcance inicial en RA1. Este
+repositorio no incluye pAImon 3.
 
 ## Implementado
 
-- Backend FastAPI con `/health`, catálogo, tutor interno y `/demo` opcional.
-- Portada React/TypeScript/Vite que consulta `/health`.
-- Importación local de Markdown, fragmentación determinista y exclusiones de
-  fuente.
-- Recuperación BM25 efímera, construcción de contexto, referencias y validación
-  de identificadores de cita.
-- Adaptador Ollama opcional con límites y estados de error controlados.
-- Integración SQLAlchemy/Psycopg y Alembic con migraciones explícitas.
-- Argon2id, sesiones en memoria, cookies protegidas, CSRF y autorización en la
-  demo.
+- Backend FastAPI con comprobación `/health`, catálogo, ruta interna del tutor y
+  demo web opcional.
+- Página inicial React/TypeScript/Vite, separada de la interfaz `/demo`.
+- Importación local de Markdown, fragmentación determinista, recuperación BM25
+  en memoria y preparación de contexto con referencias.
+- Adaptador opcional para Ollama, modelos y migraciones de catálogo/cuentas.
+- Pruebas sintéticas para recuperación, contexto, API, modelos y componentes de
+  persistencia.
 
-## Comprobado localmente
+## Comprobaciones reproducidas el 15 de diciembre de 2026
 
-- `pip check`: sin dependencias rotas.
-- `pytest -q`: **718 pasadas y 1 omitida** en Python 3.14.4 con las versiones
-  fijadas. La omitida es `test_only_target_sheet_has_new_schema_and_remains_pending`,
-  una comprobación interna que exige una variable de autorización explícita y
-  un archivo de evidencias que no forma parte de este repositorio.
-- `npm run typecheck` y `npm run build`: correctos con las dependencias del
-  `package-lock.json`.
-- En una ejecución local aislada, Uvicorn respondió `/health` con HTTP 200 y
-  Vite sirvió la portada con HTTP 200 en loopback.
-- El importador y la búsqueda BM25 procesaron un Markdown sintético sin llamar
-  a Ollama.
-- Los enlaces documentales y `git diff --check`: correctos.
+- Python 3.14.4 y Node.js 26.13.0; npm 11.20.0.
+- Instalación de `backend/requirements-dev.txt` en `backend/.venv/` y
+  `pip check`: sin dependencias rotas.
+- `pytest -q -rs`: **718 pasadas, 1 omitida**. La prueba omitida requiere
+  autorización específica del responsable. Se observó una advertencia de
+  deprecación de Starlette/AnyIO.
+- `npm ci`: correcto; el informe del lockfile no encontró vulnerabilidades.
+- `npm run typecheck` y `npm run build`: correctos.
+- `python3.14 docs/run_demo.py`: 4 documentos, 7 fragmentos y 0 advertencias;
+  tres resultados BM25 con puntuaciones `5.337754270659`, `4.616271810164` y
+  `2.278236632132`; contexto `READY`, cuatro pasajes y referencias a dos
+  documentos; no se generó respuesta.
+- Uvicorn mínimo en loopback: `/health` respondió HTTP 200 con
+  `{"status":"ok"}`. La página React local indicó «Backend disponible».
+  Se guardó una captura auténtica en
+  [`paimon-frontend-health.png`](paimon-frontend-health.png). La imagen muestra
+  únicamente la página inicial y la comprobación de salud.
+- Los procesos temporales de Uvicorn y Vite se detuvieron al finalizar la
+  captura.
 
-Las pruebas emitieron una advertencia de deprecación de Starlette y advertencias
-de limpieza de fixtures temporales. No alteraron el resultado. Estas
-comprobaciones no validan una instalación de producción.
+La prueba omitida no se cuenta como superada. El resultado sintético de BM25
+comprueba la ejecución del recorrido, no la calidad de la recuperación.
 
-## No cubierto
+## No validado
 
-- Conexión a PostgreSQL, permisos reales o aplicación de migraciones.
-- Acceso a corpus educativo real, derechos de redistribución o uso con alumnos.
-- Conectividad a Ollama, generación real y retención de datos.
-- Despliegue, red privada, túneles, contenedores o servicios externos.
-- Calidad pedagógica, resultados de aprendizaje o seguridad de producción.
-- Revisión visual de la demo habilitada con contenido sintético.
+- Generación con Ollama y un modelo real.
+- Conexión o persistencia en PostgreSQL y aplicación de migraciones sobre una
+  base de datos real.
+- Respaldo semántico de respuestas, calidad pedagógica o uso con alumnado.
+- Despliegue, seguridad de producción o funcionamiento en infraestructura
+  compartida.
 
-La recuperación actual no usa pgvector ni PostgreSQL Full Text Search. Tampoco
-hay actividades evaluables, memoria del alumno ni historial conversacional
-persistentemente almacenado.
+Las puntuaciones de la demostración corresponden exclusivamente a su corpus
+sintético. Las pruebas y la página de estado no sustituyen estas validaciones.
