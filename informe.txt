@@ -1,7 +1,7 @@
-Cambios: README reescrito para explicar motivación, problema, recorrido de recuperación y estado experimental. La captura de /health queda como referencia técnica y ya no abre la presentación. Se aclara que la demo reproducible usa contenido sintético, no genera respuestas y no equivale a inferencia real; /demo es un tutor experimental con runtime/modelo configurables. pAImon 3 queda diferenciado.
+Revisión editorial final del README de pAImon 2.0.
 
-Archivos modificados: README.md. La demo existente docs/run_demo.py se conserva sin cambios.
+Cambios: estructura centrada en motivación personal, funcionamiento, demo reproducible, estado y desarrollo. Se redujeron advertencias repetidas y se incorporó un extracto fiel de la salida de docs/run_demo.py. La captura de /health queda como recurso histórico, sin protagonismo. Sin cambios funcionales.
 
-Comprobaciones: ejecución con Python 3.14 en modo aislado correcta (4 documentos, 7 fragmentos, 0 advertencias, contexto READY, sin respuesta generada); git diff --check limpio. No se inició FastAPI, Ollama, PostgreSQL ni modelos.
+Validaciones: python3.14 docs/run_demo.py ejecutado correctamente; salida observada: 4 documentos, 7 fragmentos, 0 advertencias, contexto READY, respuesta generada false. Comprobados 7 enlaces locales, todos existentes. git diff --check limpio y revisión manual del diff confirma cambios editoriales en README.md e informe.txt.
 
-Pendiente: no se probaron inferencia, persistencia, servicio publicado ni utilidad educativa con estudiantes. Sin push ni despliegue. Commit local creado al cerrar esta revisión.
+Commit local descriptivo: docs: refine pAImon 2.0 README presentation. Sin push ni despliegue. No quedan problemas editoriales o de enlaces que impidan publicar.
