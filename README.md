@@ -1,179 +1,48 @@
 # pAImon 2.0
 
-pAImon 2.0 es un prototipo académico que desarrollé durante mi formación en
-SMX para explorar cómo consultar material educativo y conservar referencias a
-los documentos recuperados. El trabajo se centra en IC10 — *Seguretat
-Informàtica*, con un alcance inicial en RA1.
+Empecé pAImon durante mi formación en SMX porque quería explorar una pregunta concreta: ¿puede un asistente ayudar a estudiar a partir de los materiales de una asignatura y mostrar de qué documentos obtiene el contexto?
 
-Más información en la [ficha de pAImon 2.0 en apagani.dev](https://apagani.dev/projects/paimon/).
+El primer terreno de prueba es IC10 — *Seguretat Informàtica*, RA1. pAImon importa documentos Markdown, los divide en fragmentos y usa búsqueda léxica BM25 para seleccionar pasajes relacionados con una consulta. Después prepara esos pasajes con referencias para que un tutor pueda trabajar con ellos.
 
-La recuperación de documentos y la generación de respuestas son etapas
-separadas. La demostración local de este repositorio recorre la primera con
-Markdown sintético.
+## Pruébalo ahora
 
-![Página inicial de pAImon con la comprobación de salud del backend disponible](docs/paimon-frontend-health.png)
-
-*La captura muestra la página inicial React y la respuesta correcta de `/health`; no representa una consulta ni una inferencia.*
-
-## Qué incluye
-
-- Un importador local de documentos Markdown y un fragmentador determinista.
-- Recuperación léxica BM25 en memoria, sin embeddings ni base de datos.
-- Preparación de contexto con referencias identificables a los fragmentos.
-- Backend FastAPI con comprobación de salud, catálogo opcional y rutas de tutor.
-- Una página inicial React que consulta `/health`. No es una interfaz de
-  consulta al tutor.
-- Una demo web separada, servida por FastAPI y desactivada por defecto.
-- Un adaptador opcional para Ollama.
-- Modelos SQLAlchemy y migraciones Alembic para catálogo y cuentas opcionales.
-  La recuperación BM25 y las conversaciones de la demo no se guardan en esa
-  base de datos.
-
-## Cómo está organizado
-
-```mermaid
-flowchart LR
-    docs["Markdown local autorizado o sintético"] --> importer["Importador"]
-    importer --> chunks["Fragmentación determinista"]
-    query["Consulta del usuario"] --> bm25
-    chunks --> bm25["BM25 léxico en memoria"]
-    bm25 --> context["Contexto y referencias"]
-    context --> tutor["Servicio de tutor FastAPI"]
-    tutor -. "opcional" .-> ollama["Adaptador Ollama"]
-
-    browser["Navegador"] --> react["React / Vite\nPágina inicial"]
-    react -->|"GET /health"| api["FastAPI"]
-    browser -. "demo separada; desactivada por defecto" .-> demo["Interfaz /demo"]
-    demo --> tutor
-
-    api --> catalog["Catálogo opcional"]
-    api --> tutor
-    catalog -. "SQLAlchemy / Alembic" .-> db["PostgreSQL opcional"]
-
-    cli["Herramientas locales"] --> importer
-```
-
-El navegador no se conecta directamente con Ollama ni con PostgreSQL. La página
-React incluida solo comprueba `/health`; la demo de tutoría es otra interfaz y
-requiere activación explícita. El diagrama fuente está en
-[`docs/architecture.mmd`](docs/architecture.mmd) y la explicación detallada en
-[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
-
-## Tecnologías
-
-Python y FastAPI para el backend; React, TypeScript y Vite para la página
-inicial; SQLAlchemy y Alembic para los componentes opcionales de persistencia.
-La recuperación y la preparación del contexto se ejecutan en Python y en
-memoria.
-
-## Estructura
-
-```text
-backend/app/content/   Importación, fragmentación, BM25 y contexto
-backend/app/api/       API FastAPI
-backend/app/web/       Demo opcional y recursos estáticos
-backend/app/db/        Modelos y sesiones opcionales
-backend/tests/         Pruebas sintéticas y dobles
-frontend/src/          Página inicial React
-docs/                  Arquitectura, estado, desarrollo y demostración
-```
-
-## Requisitos e instalación
-
-- Python `>=3.14,<3.15` para el backend.
-- Node.js `^20.19.0` o `>=22.12.0` y npm para el frontend.
-- Ollama y PostgreSQL solo si se va a probar la integración opcional que los
-  necesita. No hacen falta para la búsqueda BM25 ni para la demo sintética.
-
-Desde la raíz del repositorio:
-
-```bash
-python3.14 -m venv backend/.venv
-backend/.venv/bin/python -m pip install -r backend/requirements-dev.txt
-cd frontend && npm ci
-```
-
-Estas instrucciones preparan dependencias; no descargan corpus educativos ni
-modelos.
-
-## Ejecución local
-
-En una terminal, inicia el backend mínimo en loopback:
-
-```bash
-cd backend
-.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8765
-```
-
-En otra terminal, inicia la página React:
-
-```bash
-cd frontend
-npm run dev
-```
-
-Vite muestra la dirección local en la consola y envía `/health` al backend por
-el proxy de desarrollo. Si FastAPI no está iniciado, la página puede seguir
-cargándose, pero indicará que el backend no responde. La ruta de salud solo
-comprueba que la aplicación responde; no valida el catálogo, el corpus ni
-Ollama.
-
-Para comprobar la compilación del frontend:
-
-```bash
-cd frontend
-npm run typecheck
-npm run build
-```
-
-## Recuperación documental reproducible
-
-El repositorio no incluye el corpus usado en la demostración de apagani.dev.
-Incluye un corpus **sintético distinto** y un ejecutor que llama al importador,
-fragmentador, búsqueda BM25 y preparación de contexto existentes. No inicia
-FastAPI, Ollama, PostgreSQL ni modelos.
-
-Con Python 3.14, desde la raíz:
+La experiencia reproducible incluida hoy es una demostración de recuperación documental con cuatro textos sintéticos. No genera una respuesta de tutor ni ejecuta un modelo:
 
 ```bash
 python3.14 docs/run_demo.py
 ```
 
-La consulta recupera fragmentos relacionados con copias de seguridad y prepara
-un contexto con referencias. Las puntuaciones dependen de este corpus concreto;
-no son porcentajes de confianza ni una evaluación de calidad de recuperación.
-Los documentos y el resultado esperado se describen en
-[`docs/DEMO.md`](docs/DEMO.md). La demostración web de apagani.dev corresponde a
-otra ejecución registrada y no debe confundirse con estos resultados.
+El comando usa solo la biblioteca estándar de Python y el código de recuperación del proyecto. No necesita instalar paquetes, iniciar un servidor, descargar materiales educativos, conectar con Ollama o PostgreSQL, ni acceder a la red. Imprime la consulta, los pasajes recuperados, sus puntuaciones BM25 y las referencias preparadas. Las puntuaciones ordenan resultados de este corpus; no son porcentajes de confianza.
 
-## Pruebas
+Consulta [cómo funciona la demo](docs/DEMO.md) para ver el recorrido, el corpus y el resultado esperado.
 
-Desde `backend/`:
+## Qué intenta resolver
+
+Cuando alguien pregunta por un concepto de clase, una respuesta útil debería poder relacionarse con el material de estudio pertinente. pAImon explora ese recorrido: localizar pasajes, conservar su procedencia y ofrecerlos como contexto a un tutor. Por ejemplo, ante «¿Qué diferencia hay entre una copia completa y una incremental?», la demo encuentra apartados sintéticos sobre ambas copias y prepara referencias a los documentos de origen.
+
+Esto demuestra búsqueda y preparación de contexto, no que un tutor haya contestado ni que la explicación sea pedagógicamente correcta.
+
+## Qué puedes probar y qué está en desarrollo
+
+- **Disponible localmente:** importación de Markdown sintético, fragmentación, recuperación BM25 y preparación de contexto con referencias, mediante el comando anterior.
+- **Existe como interfaz experimental:** una demo web de tutor en `/demo`, separada de la página React inicial. Usa un runtime de demo y requiere configuración explícita. La respuesta depende de un modelo habilitado; no es una demo sintética de inferencia ni está lista como prueba autónoma para visitantes.
+- **En desarrollo o pendiente de validación:** utilidad del tutor con estudiantes, generación real, persistencia y operación con servicios externos. La presencia de código o pruebas no acredita su funcionamiento publicado.
+
+La imagen histórica de comprobación de salud se conserva en [`docs/paimon-frontend-health.png`](docs/paimon-frontend-health.png) como referencia técnica; no representa la experiencia educativa.
+
+## pAImon 2.0 y pAImon 3
+
+Este repositorio documenta pAImon 2.0 y su prototipo. pAImon 3 es una línea posterior con desarrollos distintos; sus características y estado no se atribuyen a este proyecto. La ficha de [pAImon 2.0 en apagani.dev](https://apagani.dev/projects/paimon/) ofrece contexto adicional.
+
+## Si quieres desarrollar el prototipo
+
+Para trabajar en el backend hacen falta Python 3.14 y las dependencias de desarrollo. Para modificar y compilar la página inicial React se necesitan además Node.js y npm. La demo de recuperación anterior no requiere esas instalaciones.
 
 ```bash
-.venv/bin/python -m pip check
-.venv/bin/python -m pytest -q
+python3.14 -m venv backend/.venv
+backend/.venv/bin/python -m pip install -r backend/requirements-dev.txt
 ```
 
-Las pruebas usan fixtures sintéticas y dobles para algunas interfaces externas.
-Su resultado no valida una instancia real de PostgreSQL, una inferencia de
-Ollama, la seguridad de producción ni la utilidad educativa. Consulta
-[`docs/VALIDATION.md`](docs/VALIDATION.md) y
-[`docs/STATUS.md`](docs/STATUS.md) para el alcance y las últimas comprobaciones
-registradas.
+Consulta [desarrollo](docs/DEVELOPMENT.md) para los comandos de backend, frontend y pruebas; [estado](docs/STATUS.md) y [validación](docs/VALIDATION.md) para distinguir evidencia local de capacidades operativas. Ollama y PostgreSQL son integraciones opcionales, no requisitos para probar la recuperación sintética.
 
-## Alcance y límites
-
-El tutor y la demo web están desactivados por defecto. La generación con un
-modelo real, la persistencia PostgreSQL y la utilidad pedagógica con alumnos no
-se han validado. La comprobación de referencias no determina si una respuesta
-está respaldada semánticamente por los pasajes citados. El prototipo no incluye
-historial conversacional persistente, memoria del alumno ni resultados
-educativos medidos. pAImon 3 corresponde a desarrollos posteriores y no forma
-parte de este repositorio.
-
-## Autoría y licencia
-
-Proyecto de Andrés Pagani. El código de este repositorio se distribuye bajo
-[Apache License 2.0](LICENSE). Las dependencias mantienen sus propias
-licencias. El repositorio no incluye apuntes educativos ni datos de alumnos.
+Proyecto de Andrés Pagani. El código se distribuye bajo [Apache License 2.0](LICENSE); las dependencias conservan sus propias licencias.

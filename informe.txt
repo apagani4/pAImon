@@ -1,0 +1,7 @@
+Cambios: README reescrito para explicar motivación, problema, recorrido de recuperación y estado experimental. La captura de /health queda como referencia técnica y ya no abre la presentación. Se aclara que la demo reproducible usa contenido sintético, no genera respuestas y no equivale a inferencia real; /demo es un tutor experimental con runtime/modelo configurables. pAImon 3 queda diferenciado.
+
+Archivos modificados: README.md. La demo existente docs/run_demo.py se conserva sin cambios.
+
+Comprobaciones: ejecución con Python 3.14 en modo aislado correcta (4 documentos, 7 fragmentos, 0 advertencias, contexto READY, sin respuesta generada); git diff --check limpio. No se inició FastAPI, Ollama, PostgreSQL ni modelos.
+
+Pendiente: no se probaron inferencia, persistencia, servicio publicado ni utilidad educativa con estudiantes. Sin push ni despliegue. Commit local creado al cerrar esta revisión.
